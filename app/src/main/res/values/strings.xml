@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CallPal</string>
+    <color name="icon_back">#4AA3FF</color>
+</resources>
