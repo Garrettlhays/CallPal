@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
 <style>
-/* VOICE everyday tool, calm. IDEA the CleanPal robot on guard: he holds a shield, and spam calls bounce off it and land on the floor.
+/* VOICE everyday tool, calm. IDEA the CleanPal robot on guard, sword in one hand and CallPal's red shield in the other; it flashes when a call is stopped.
    COLOUR CleanPal's sky blue, deep navy ink and white; red only for calls that were hung up on. TYPE the phone's own sans, heavy for titles. */
 :root{color-scheme:light dark;--t:0px;--b:0px;
 --bg:light-dark(#fff,#0b1426);--card:light-dark(#eef3fb,#16223a);--ink:light-dark(#0b1b3a,#e8eefc);--soft:light-dark(#4d5b78,#9fb0cf);
@@ -87,12 +87,10 @@ input:focus{outline:0;border-color:var(--main)}.err{color:var(--red);font-size:1
 #toast.up{transform:none;visibility:visible}#toast button{font-weight:700;padding:0 14px;min-height:44px;color:light-dark(#8cc4ff,#1f5fd0)}
 /* robot */
 .eye{transform-box:fill-box;transform-origin:center;animation:blink 6s infinite}@keyframes blink{0%,93%,100%{transform:none}95.5%{transform:scaleY(.12)}}
-.shield{transform-box:fill-box;transform-origin:24% 50%;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .4s}
+.shield{transform-box:fill-box;transform-origin:42% 50%;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .4s}
 .off .shield{transform:rotate(38deg) translateY(40px);opacity:.55}.off .eye{animation:none;transform:scaleY(.35)}
 .glow{opacity:0}.hit .glow{animation:glow .7s ease-out .35s}@keyframes glow{30%{opacity:.8}to{opacity:0}}
 .hit .shield{animation:brace .5s ease-out .3s}@keyframes brace{40%{transform:translateX(-10px) rotate(-6deg)}}
-.g{transform-box:fill-box;transform-origin:center}.hit .g.new{animation:fly .95s cubic-bezier(.3,.7,.4,1) both}
-@keyframes fly{0%{transform:translate(190px,-70px) rotate(-120deg);opacity:0}10%{opacity:1}38%{transform:translate(-40px,-46px) rotate(-30deg)}72%{transform:translate(0,-10px) rotate(10deg)}86%{transform:translate(0,2px)}to{transform:none}}
 /* preview in a browser */
 #hint{display:none}
 @media(min-width:560px){.preview body{display:grid;grid-template-columns:400px minmax(0,300px);gap:40px;align-content:center;justify-content:center;background:var(--sun);color:var(--deep)}
@@ -150,19 +148,18 @@ const week=()=>S.log.filter(e=>Date.now()-e.at<7*DAY);
 const caught=e=>e.a!=='ALLOW';
 const isBlocked=p=>S.rules.blocked.some(x=>x.p===p),isAllowed=p=>S.rules.allowed.some(x=>x.p===p);
 /* ---------- the robot on guard ---------- */
-const GLYPH=(a,isNew)=>`<g class="g${isNew?' new':''}"><circle r="10.500" fill="#fff" stroke="${a==='BLOCK'?'#b3261e':'#1f5fd0'}" stroke-width="2.600"/><g transform="translate(-7.200 -7.200) scale(.6)"><path d="M5 4h3l2 5-2.500 1.500a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" fill="#0b1b3a"/></g><path d="M-7.400 -7.400L7.400 7.400" stroke="${a==='BLOCK'?'#b3261e':'#1f5fd0'}" stroke-width="2.600" stroke-linecap="round"/></g>`;
 function floor(on){
-  const today=S.log.filter(e=>caught(e)&&dayOf(e.at)==='Today').slice(0,7);
-  const g=today.map((e,i)=>{const k=today.length-1-i,x=196+k*22+(k%2)*3,y=139-(k%3===1?1:0),r=[-24,14,-8,30,-16,6,22][k];return`<g transform="translate(${x} ${y}) rotate(${r})">${GLYPH(e.a,i===0&&S.hit)}</g>`}).join('');
   return`<svg id="floor" class="floor ${on?'':'off'} ${S.hit?'hit':''}" viewBox="0 0 360 170" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 <rect x="-400" y="150" width="1160" height="20" fill="#fff" opacity=".35"/><path d="M-400 150H760" stroke="#0b1b3a" stroke-opacity=".2" stroke-width="1.500"/>
-<ellipse cx="96" cy="151" rx="66" ry="3.500" fill="#0b1b3a" opacity=".16"/>${g}
+<ellipse cx="88" cy="151" rx="70" ry="3.500" fill="#0b1b3a" opacity=".16"/>
 <g transform="translate(24 13.500) scale(.42)">
-<g class="shield"><path class="glow" d="M292 180L362 204V254C362 300 332 324 292 342 252 324 222 300 222 254V204Z" fill="#d4ecff"/>
-<path d="M292 196L344 214V254C344 290 322 310 292 324 262 310 240 290 240 254V214Z" fill="#2f6fd6" stroke="#0b1b3a" stroke-width="7" stroke-linejoin="round"/>
-<path d="M292 214L330 227V254C330 281 314 297 292 308Z" fill="#fff" opacity=".18"/><path d="M272 258L287 273 314 244" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="sword"><path d="M36 50L44 66V180H28V66Z" fill="#e8eefc" stroke="#0b1b3a" stroke-width="6" stroke-linejoin="round"/><path d="M36 72V172" stroke="#9fb0cf" stroke-width="3.500" stroke-linecap="round"/>
+<rect x="12" y="174" width="48" height="13" rx="6.500" fill="#f2b630" stroke="#0b1b3a" stroke-width="6"/><rect x="29" y="186" width="14" height="42" fill="#7a4a24" stroke="#0b1b3a" stroke-width="6"/><circle cx="36" cy="234" r="9" fill="#f2b630" stroke="#0b1b3a" stroke-width="6"/></g>
 <use href="#bot" width="280" height="325"/><path d="M129 87h19v33h-19zM200 87h19v33h-19z" fill="#0b1b3a"/>
-<ellipse class="eye" cx="138.400" cy="103.800" rx="7.400" ry="14" fill="#fff"/><ellipse class="eye" cx="209.300" cy="103.500" rx="7.400" ry="14" fill="#fff"/></g></svg>`}
+<ellipse class="eye" cx="138.400" cy="103.800" rx="7.400" ry="14" fill="#fff"/><ellipse class="eye" cx="209.300" cy="103.500" rx="7.400" ry="14" fill="#fff"/>
+<g class="shield"><g transform="translate(-4 -14)"><path class="glow" d="M260 186L324 209V256C324 299 295 323 260 340 225 323 196 299 196 256V209Z" fill="#ffd9d4"/>
+<path d="M260 204L306 220V256C306 288 287 308 260 320 233 308 214 288 214 256V220Z" fill="#d93b30" stroke="#0b1b3a" stroke-width="7" stroke-linejoin="round"/>
+<path d="M260 216L295 228V256C295 281 281 297 260 307Z" fill="#fff" opacity=".16"/><path d="M243 262L256 275 279 250" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></svg>`}
 /* ---------- pieces ---------- */
 const callRow=e=>`<button class="row" data-do="detail" data-a="${e.at}"><span class="mark ${e.a}">${ic[e.a]}</span><span class="grow"><b>${esc(e.show)}</b><span class="soft">${DID[e.a]}, ${low(WHY[e.r]||'')}</span></span><span class="r soft">${clock(e.at)}</span></button>`;
 const sw=(key,on,name,sub)=>`<button class="row rule wrap" role="switch" aria-checked="${on}" data-do="flip" data-a="${key}"><span class="grow"><b>${name}</b><span class="soft">${sub}</span></span><span class="sw"></span></button>`;
