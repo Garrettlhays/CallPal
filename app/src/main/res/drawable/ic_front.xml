@@ -2,11 +2,11 @@
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <!-- CallPal: the robot's head, facing straight ahead, on red. -->
     <path android:fillColor="#FFFFFF" android:strokeColor="#0B1B3A" android:strokeWidth="3.4"
-        android:pathData="M26.5 45.5a5.2 9.5 0 1 1 0 19a5.2 9.5 0 1 1 0 -19zM81.5 45.5a5.2 9.5 0 1 1 0 19a5.2 9.5 0 1 1 0 -19z" />
+        android:pathData="M26.6 46.5a5 9.5 0 1 1 0 19a5 9.5 0 1 1 0 -19zM81.4 46.5a5 9.5 0 1 1 0 19a5 9.5 0 1 1 0 -19z" />
     <path android:fillColor="#FFFFFF" android:strokeColor="#0B1B3A" android:strokeWidth="3.4" android:strokeLineJoin="round"
-        android:pathData="M54 31C71 31 80.5 41.5 80.5 54.5 80.5 68.5 69.5 77.5 54 77.5 38.5 77.5 27.5 68.5 27.5 54.5 27.5 41.5 37 31 54 31Z" />
+        android:pathData="M54 29C71.5 29 80 41 80 54 80 68 69.5 79 54 79 38.5 79 28 68 28 54 28 41 36.5 29 54 29Z" />
     <path android:fillColor="#0B1B3A"
-        android:pathData="M45.5 44h17a9 9 0 0 1 0 18h-17a9 9 0 0 1 0 -18z" />
+        android:pathData="M42.8 45h22.4a7.8 7.8 0 0 1 7.8 7.8v6.4a7.8 7.8 0 0 1 -7.8 7.8h-22.4a7.8 7.8 0 0 1 -7.8 -7.8v-6.4a7.8 7.8 0 0 1 7.8 -7.8z" />
     <path android:fillColor="#FFFFFF"
-        android:pathData="M47.3 48.2a2.7 4.8 0 1 1 0 9.6a2.7 4.8 0 1 1 0 -9.6zM60.7 48.2a2.7 4.8 0 1 1 0 9.6a2.7 4.8 0 1 1 0 -9.6z" />
+        android:pathData="M45.6 51.9a2.2 4.1 0 1 1 0 8.2a2.2 4.1 0 1 1 0 -8.2zM62.4 51.9a2.2 4.1 0 1 1 0 8.2a2.2 4.1 0 1 1 0 -8.2z" />
 </vector>
