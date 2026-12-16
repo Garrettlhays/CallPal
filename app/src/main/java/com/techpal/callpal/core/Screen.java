@@ -59,7 +59,8 @@ public final class Screen {
     static int others(List<Entry> log, String prefix, String number, long since) {
         Set<String> seen = new HashSet<>();
         for (Entry e : log)
-            if (e.at >= since && !e.number.equals(number) && prefix.equals(Numbers.prefix(e.number))) seen.add(e.number);
+            if (e.at >= since && !e.number.equals(number) && !"allowed".equals(e.reason)
+                    && prefix.equals(Numbers.prefix(e.number))) seen.add(e.number);
         return seen.size();
     }
 }

@@ -15,11 +15,12 @@ CallPal is set as the phone's caller ID and spam app. Contacts always ring.
 | Look-alike numbers | Numbers that start like your own (neighbor spoofing) | No |
 | Hidden numbers | Private or unknown caller ID | No |
 | Other countries | Numbers outside the US and Canada | No |
-| Everyone not in your contacts | Rings silently, can leave a voicemail | No |
+| Everyone not in your contacts | Comes in without a ringtone; you can still answer | No |
 | Your block list | Single numbers, or patterns like `313-555-*` | |
 | Allowed | Numbers and patterns that always ring, whatever the rules say | |
 
-Caught calls are either hung up on or silenced and sent to voicemail; the person picks which.
+Caught calls are either hung up on or let in without a ringtone; the person picks which.
+Numbers saved in contacts can't be blocked by CallPal, because Android never shows those calls to it.
 The home screen spots new spam waves in the call list and offers to block the whole prefix in one tap.
 
 Android does not let other apps read the "Suspected spam" label from Google's Phone app, so CallPal

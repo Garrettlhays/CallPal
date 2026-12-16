@@ -27,7 +27,9 @@ public final class Screener extends CallScreeningService {
         Store store = Store.get(this);
         Screen.Decision x;
         try {
-            x = Screen.decide(store.rules(), number, hidden, d.getCallerNumberVerificationStatus(), store.log(), now);
+            synchronized (store) {
+                x = Screen.decide(store.rules(), number, hidden, d.getCallerNumberVerificationStatus(), store.log(), now);
+            }
         } catch (RuntimeException e) {
             // If anything goes wrong, the call rings as normal.
             respondToCall(d, answer.build());

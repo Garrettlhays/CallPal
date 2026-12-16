@@ -23,6 +23,8 @@ public final class Numbers {
         if (plus) return s.length() == 11 && s.charAt(0) == '1' ? s.substring(1) : "+" + s;
         if (s.length() == 11 && s.charAt(0) == '1') return s.substring(1);
         if (s.startsWith("011") && s.length() > 6) return "+" + s.substring(3);
+        // Longer than a US number and not 1 + 10 digits: a number from another country sent without its +.
+        if (s.length() > 11 || (s.length() == 11 && s.charAt(0) != '1')) return "+" + s;
         return s;
     }
 

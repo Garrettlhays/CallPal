@@ -22,6 +22,9 @@ public final class CoreTest {
         same("+447700900123", Numbers.normalize("+44 7700 900123"), "normalize abroad");
         same("+447700900123", Numbers.normalize("011 44 7700 900123"), "normalize 011");
         same("", Numbers.normalize(null), "normalize null");
+        same("+447700900123", Numbers.normalize("447700900123"), "abroad without a plus");
+        same("3135550123", Numbers.normalize("1-313-555-0123"), "US number with 1 in front stays a US number");
+        same("12345", Numbers.normalize("12345"), "short codes are left alone");
         same("313555", Numbers.prefix("3135550123"), "prefix");
         same(null, Numbers.prefix("+447700900123"), "prefix abroad");
 
@@ -85,6 +88,11 @@ public final class CoreTest {
         same("wave", Screen.decide(r, "2485550003", false, Screen.NOT_VERIFIED, log, now).reason, "wave caught");
         same("ok", Screen.decide(r, "2485550002", false, Screen.NOT_VERIFIED, log, now).reason, "repeat caller is not a new number");
         same("ok", Screen.decide(r, "2485550003", false, Screen.NOT_VERIFIED, log, now + 2 * Screen.DAY).reason, "old wave forgotten");
+        // a number on the allowed list doesn't count toward a wave
+        List<Entry> two = new ArrayList<>();
+        two.add(new Entry(now - 3_600_000, "5175550001", Screen.Action.ALLOW, "ok"));
+        two.add(new Entry(now - 1_800_000, "5175550002", Screen.Action.ALLOW, "allowed"));
+        same("ok", Screen.decide(r, "5175550003", false, Screen.NOT_VERIFIED, two, now).reason, "allowed numbers are not a wave");
         r.waves = false;
 
         // wave suggestions
@@ -101,6 +109,8 @@ public final class CoreTest {
         // other countries, and unknown callers going to voicemail
         r.abroad = true;
         same("abroad", Screen.decide(r, "+447700900123", false, Screen.NOT_VERIFIED, log, now).reason, "abroad");
+        same("abroad", Screen.decide(r, Numbers.normalize("447700900123"), false, Screen.NOT_VERIFIED, log, now).reason, "abroad without a plus");
+        same("ok", Screen.decide(r, "3135550123", false, Screen.NOT_VERIFIED, log, now).reason, "US numbers are not abroad");
         r.abroad = false;
         r.unknown = true;
         Screen.Decision u = Screen.decide(r, "3135550123", false, Screen.PASSED, log, now);

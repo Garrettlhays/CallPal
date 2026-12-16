@@ -120,7 +120,7 @@ const DAY=864e5;
 const many=(n,a,b=a+'s')=>n.toLocaleString()+' '+(n===1?a:b);
 const WHY={failed:'Faked caller ID',neighbor:'Look-alike number',wave:'Spam wave',list:'On your block list',hidden:'Hidden number',abroad:'Other country',unknown:'Not in contacts',allowed:'On your allowed list',ok:'Passed every rule'};
 const low=s=>s&&s[0].toLowerCase()+s.slice(1);
-const DID={BLOCK:'Hung up',SILENCE:'Sent to voicemail',ALLOW:'Rang'};
+const DID={BLOCK:'Hung up',SILENCE:'Silenced',ALLOW:'Rang'};
 const clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const dayOf=t=>{const d=new Date(t),n=new Date();n.setHours(0,0,0,0);const a=new Date(d);a.setHours(0,0,0,0);const k=Math.round((n-a)/DAY);return k===0?'Today':k===1?'Yesterday':k<7?d.toLocaleDateString([],{weekday:'long'}):d.toLocaleDateString([],{month:'short',day:'numeric'})};
 /* ---------- icons ---------- */
@@ -133,7 +133,7 @@ wave:I('<path d="M2 12c2.500-5 4.500-5 7 0s4.500 5 7 0 4.500-5 6 0"/>'),plus:I('
 /* ---------- numbers, the same rules as core/Numbers.java (used by the preview) ---------- */
 const N={
 norm(raw){if(!raw)return'';let s='',plus=false;for(const c of String(raw)){if(c>='0'&&c<='9')s+=c;else if(c==='+'&&!s)plus=true}if(!s)return'';
-  if(plus)return s.length===11&&s[0]==='1'?s.slice(1):'+'+s;if(s.length===11&&s[0]==='1')return s.slice(1);if(s.startsWith('011')&&s.length>6)return'+'+s.slice(3);return s},
+  if(plus)return s.length===11&&s[0]==='1'?s.slice(1):'+'+s;if(s.length===11&&s[0]==='1')return s.slice(1);if(s.startsWith('011')&&s.length>6)return'+'+s.slice(3);if(s.length>11||(s.length===11&&s[0]!=='1'))return'+'+s;return s},
 pattern(raw){const t=String(raw||'').trim(),star=t.includes('*');let s='',plus=false;for(const c of t){if(c>='0'&&c<='9')s+=c;else if(c==='+'&&!s)plus=true}if(!s)return'';
   if(s.startsWith('011')){s=s.slice(3);plus=true}if(s[0]==='1'){s=s.slice(1);plus=false}if(!s)return'';if(plus)return'+'+s+(star?'*':'');
   if(star||s.length<10)return s+'*';return s.slice(0,10)+(s.length>10?'*':'')},
@@ -177,7 +177,7 @@ home(){
   let body='';
   if(S.waves.length)body+=`<div class="sec"><h2>${S.waves.length===1?'A new spam wave':many(S.waves.length,'new spam wave')}</h2><p class="soft">Different numbers that start the same way are calling you. Spammers switch numbers to get past blockers.</p>${S.waves.map(v=>`<div class="wave"><span class="grow"><b>${esc(v.show)}</b><span class="soft">${v.numbers} numbers, ${many(v.calls,'call')} this week</span></span><button class="mini" data-do="blockWave" data-a="${v.prefix}">Block all</button></div>`).join('')}</div><div class="gap"></div>`;
   const by=a=>w.filter(e=>e.a===a).length;
-  body+=`<div class="sec"><h2>This week</h2></div><div class="tiles">${[['BLOCK','Hung up'],['SILENCE','To voicemail'],['ALLOW','Rang']].map(([a,n])=>`<button class="tile" data-do="see" data-a="${a}"><span class="num">${by(a)}</span><span>${n}</span></button>`).join('')}</div>`;
+  body+=`<div class="sec"><h2>This week</h2></div><div class="tiles">${[['BLOCK','Hung up'],['SILENCE','Silenced'],['ALLOW','Rang']].map(([a,n])=>`<button class="tile" data-do="see" data-a="${a}"><span class="num">${by(a)}</span><span>${n}</span></button>`).join('')}</div>`;
   const recent=S.log.slice(0,5);
   body+=`<div class="gap"></div><div class="sec"><h2>Recent calls</h2>${recent.length?'':'<p class="soft">No calls checked yet. Calls from your contacts always ring and are not listed here.</p>'}</div>${recent.map(callRow).join('')}${S.log.length>5?'<div class="add"><button class="btn alt" data-do="tab" data-a="calls">See all calls</button></div>':''}`;
   return`<div class="hero"><div class="top"><b>CallPal</b>${real?'':'<span style="font-size:14px;margin-left:auto">Preview, sample calls</span>'}<button class="round" data-do="page" data-a="settings" aria-label="Settings">${ic.cog}</button></div>${top}${floor(on)}</div><div class="sheet">${body}</div>`},
@@ -190,8 +190,8 @@ calls(){
 rules(){
   const r=S.rules;
   return`<div class="head"><h1>Rules</h1><p class="soft">Choose what CallPal stops. Calls from your contacts always ring.</p></div>
-<div class="sec" style="margin-top:14px"><h2>When a call is caught</h2></div><div class="seg">${[[1,'Hang up'],[0,'Send to voicemail']].map(([v,n])=>`<button data-do="hang" data-a="${v}" aria-pressed="${!!v===r.hangUp}">${n}</button>`).join('')}</div>
-<p class="pad soft" style="margin-top:8px">${r.hangUp?'Caught calls never ring. They still show in your phone\'s call history.':'Caught calls ring without sound, so a real caller can still leave a voicemail.'}</p>
+<div class="sec" style="margin-top:14px"><h2>When a call is caught</h2></div><div class="seg">${[[1,'Hang up'],[0,'Ring silently']].map(([v,n])=>`<button data-do="hang" data-a="${v}" aria-pressed="${!!v===r.hangUp}">${n}</button>`).join('')}</div>
+<p class="pad soft" style="margin-top:8px">${r.hangUp?'Caught calls never ring. They still show in your phone\'s call history.':'Caught calls come in without a ringtone. You can still answer, and if you don\'t, they go to voicemail like any missed call.'}</p>
 <div class="gap"></div><div class="sec"><h2>Stop these calls</h2></div>
 ${sw('failed',r.failed,'Faked caller ID','Your carrier checked the number and it failed. Almost always spam.')}
 ${sw('waves',r.waves,'Spam waves','The third different number from the same area code and prefix in one day.')}
@@ -199,8 +199,8 @@ ${sw('neighbor',r.neighbor,'Look-alike numbers','Numbers that start like yours, 
 ${r.neighbor?`<div class="mine"><span>${r.myNumber?'Your number: '+esc(N.show(r.myNumber)):'Add your number so CallPal knows what yours looks like.'}</span><button class="link" data-do="mine">${r.myNumber?'Change':'Add'}</button></div>`:''}
 ${sw('hidden',r.hidden,'Hidden numbers','Private or unknown caller ID.')}
 ${sw('abroad',r.abroad,'Other countries','Numbers from outside the US and Canada.')}
-${sw('unknown',r.unknown,'Everyone not in your contacts','They ring silently and can leave a voicemail. You may miss a delivery driver or a doctor\'s office.')}
-<div class="gap"></div><div class="sec"><h2>Your block list</h2><p class="soft">Block one number, or a whole wave with a star, like <span class="r">313-555-*</span>.</p></div>
+${sw('unknown',r.unknown,'Everyone not in your contacts','They come in without a ringtone, so you can still answer or let them go to voicemail. Easy to miss a delivery driver or a doctor\'s office.')}
+<div class="gap"></div><div class="sec"><h2>Your block list</h2><p class="soft">Block one number, or a whole wave with a star, like <span class="r">313-555-*</span>. Numbers saved in your contacts always ring, even if they\'re on this list.</p></div>
 <div class="add"><button class="btn alt" data-do="addTo" data-a="blocked">Add a number or pattern</button></div>
 ${r.blocked.map(x=>listRow('blocked',x)).join('')}<div style="height:16px"></div>`},
 allowed(){
@@ -215,7 +215,7 @@ settings(){
 ${st.role?sw('on',r.on,'Protection on','Turn off to let every call ring for a while.'):''}
 <div class="gap"></div><h2 class="pad">Your calls stay on your phone</h2><p class="pad soft" style="margin-top:6px">CallPal has no internet access. Your calls, contacts and rules never leave this phone, and there are no ads or tracking.</p>
 ${S.log.length?'<div class="add" style="margin-top:8px"><button class="btn alt" data-do="clearLog">Clear call history</button></div>':''}
-<h2 class="pad" style="margin-top:26px">Good to know</h2><ul><li>Android doesn't share the "Suspected spam" warning from Google's Phone app with other apps, so CallPal uses its own rules. You can keep Google's spam filter on as well.</li><li>Calls from your contacts never reach CallPal, so they always ring.</li><li>The faked caller ID check depends on your carrier. Most US carriers support it.</li></ul><div style="height:20px"></div>`}
+<h2 class="pad" style="margin-top:26px">Good to know</h2><ul><li>Android doesn't share the "Suspected spam" warning from Google's Phone app with other apps, so CallPal uses its own rules. You can keep Google's spam filter on as well.</li><li>Calls from your contacts never reach CallPal, so they always ring. To block someone you have saved, block them in your Phone app or remove them from your contacts.</li><li>The faked caller ID check depends on your carrier. Most US carriers support it.</li></ul><div style="height:20px"></div>`}
 };
 /* ---------- drawing ---------- */
 let shown='';
@@ -246,7 +246,7 @@ filter(a){S.filter=a;draw()},see(a){S.filter=a==='ALLOW'?'rang':'stopped';A.tab(
 role(){call('role')},defaults(){call('defaults')},
 pause(a){setRules({on:!!+a})},hang(a){setRules({hangUp:!!+a})},
 async flip(k){const v=!S.rules[k];if(k==='neighbor'&&v&&!S.rules.myNumber){const n=await askMine();if(!n)return;await setRules({neighbor:true,myNumber:n});return}
-  if(k==='unknown'&&v&&!await ask('Send everyone not in your contacts to voicemail?','<p>Their calls ring without sound. You\'ll see them in Calls and can add the ones you want to Allowed.</p>','Turn on'))return;
+  if(k==='unknown'&&v&&!await ask('Silence everyone not in your contacts?','<p>Their calls come in without a ringtone. You\'ll see them in Calls and can add the ones you want to Allowed.</p>','Turn on'))return;
   setRules({[k]:v})},
 async mine(){const n=await askMine();if(n)setRules({myNumber:n})},
 blockWave(pre){addTo('blocked',pre+'*')},
@@ -286,7 +286,7 @@ if(!real){
   const decide=(n,v)=>{if(!R.on)return['ALLOW','off'];const hid=!n;if(!hid&&R.allowed.some(p=>N.match(p,n)))return['ALLOW','allowed'];const c=R.hangUp?'BLOCK':'SILENCE';
     if(hid)return R.hidden?[c,'hidden']:R.unknown?['SILENCE','unknown']:['ALLOW','ok'];if(R.blocked.some(p=>N.match(p,n)))return[c,'list'];if(R.failed&&v===2)return[c,'failed'];
     const pre=N.prefix(n);if(R.neighbor&&pre&&N.local(R.myNumber)&&R.myNumber!==n&&pre===N.prefix(R.myNumber))return[c,'neighbor'];
-    if(R.waves&&pre&&new Set(L.filter(e=>e.at>=Date.now()-DAY&&e.n!==n&&N.prefix(e.n)===pre).map(e=>e.n)).size>=2)return[c,'wave'];
+    if(R.waves&&pre&&new Set(L.filter(e=>e.at>=Date.now()-DAY&&e.n!==n&&e.r!=='allowed'&&N.prefix(e.n)===pre).map(e=>e.n)).size>=2)return[c,'wave'];
     if(R.abroad&&n[0]==='+')return[c,'abroad'];if(R.unknown)return['SILENCE','unknown'];return['ALLOW','ok']};
   const M2={status:()=>({role,canAsk:true}),rules:rj,
     setRules({rules:o}){for(const k in o)if(k in R)R[k]=k==='myNumber'?N.norm(o[k]):o[k];return rj()},
